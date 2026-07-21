@@ -2,73 +2,83 @@ import assert from "node:assert/strict";
 import { access, readFile } from "node:fs/promises";
 import test from "node:test";
 
-const projectFile = (path) => new URL(`../${path}`, import.meta.url);
+const projectFile = (file) => new URL(`../${file}`, import.meta.url);
 
-test("ships a standalone GitHub Pages application", async () => {
-  const indexHtml = await readFile(projectFile("index.html"), "utf8");
-
-  assert.match(indexHtml, /^<!doctype html>/i);
-  assert.match(indexHtml, /<title>FrameBoost/);
-  assert.match(indexHtml, /\.\/app\/globals\.css/);
-  assert.match(indexHtml, /\.\/app\/workflow\.css/);
-  assert.match(indexHtml, /\.\/app\/video-enhancer\.js/);
-  assert.doesNotMatch(indexHtml, /(?:src|href)="\/assets\//);
-  assert.doesNotMatch(indexHtml, /README|codex-preview|Your site is taking shape/);
+test("ships a base-path-safe GitHub Pages frontend", async () => {
+  const html = await readFile(projectFile("index.html"), "utf8");
+  assert.match(html, /^<!doctype html>/i);
+  assert.match(html, /\.\/app\/runtime-config\.js/);
+  assert.match(html, /\.\/app\/link-downloader\.js/);
+  assert.doesNotMatch(html, /(?:src|href)="\/assets\//);
+  assert.doesNotMatch(html, /README|Your site is taking shape/);
 });
 
-test("exposes the complete video workflow and honest stages", async () => {
-  const indexHtml = await readFile(projectFile("index.html"), "utf8");
-  const requiredIds = [
-    "video-file",
-    "original-preview",
-    "enhance-video",
-    "processing-panel",
-    "progress-track",
-    "cancel-processing",
-    "output-preview",
+test("requires authorization and exposes real source choices", async () => {
+  const html = await readFile(projectFile("index.html"), "utf8");
+  for (const id of [
+    "video-url",
+    "authorization-confirmed",
+    "inspect-link",
+    "local-video",
+    "quality-options",
+    "audio-option",
+    "upscale-option",
+    "start-job",
+    "cancel-job",
     "download-output",
-    "process-another",
-    "compare-original",
-    "compare-output",
-  ];
-  for (const id of requiredIds) assert.match(indexHtml, new RegExp(`id="${id}"`));
+  ]) {
+    assert.match(html, new RegExp(`id="${id}"`));
+  }
+  assert.match(html, /I own this video or have permission to download and process it\./);
+  assert.match(html, /not AI Upscaling/i);
+});
 
+test("shows every required backend processing stage", async () => {
+  const html = await readFile(projectFile("index.html"), "utf8");
   for (const stage of [
-    "Loading video",
-    "Preparing processing engine",
-    "Reading video information",
-    "Decoding video",
-    "Enhancing frames",
+    "Validating link",
+    "Checking authorization and source support",
+    "Fetching video information",
+    "Preparing download",
+    "Downloading video",
+    "Downloading audio when required",
+    "Merging streams",
+    "Upscaling when selected",
     "Encoding output",
     "Verifying output",
-    "Preparing download",
-  ]) {
-    assert.match(indexHtml, new RegExp(stage));
-  }
+    "Preparing secure download",
+  ]) assert.match(html, new RegExp(stage));
 });
 
-test("processes and encodes frames instead of returning the input", async () => {
-  const source = await readFile(projectFile("app/video-enhancer.js"), "utf8");
-
-  assert.match(source, /createWebGLEngine/);
-  assert.match(source, /gl\.texImage2D/);
-  assert.match(source, /new MediaRecorder/);
-  assert.match(source, /state\.outputBlob = new Blob\(chunks/);
-  assert.match(source, /URL\.createObjectURL\(outputBlob\)/);
-  assert.match(source, /blobFingerprint\(state\.inputFile\)/);
-  assert.match(source, /URL\.revokeObjectURL/);
-  assert.doesNotMatch(source, /URL\.createObjectURL\(state\.inputFile\)/);
-  assert.doesNotMatch(source, /URL\.createObjectURL\(inputFile\)/);
+test("frontend progress is rendered from backend job state", async () => {
+  const source = await readFile(projectFile("app/link-downloader.js"), "utf8");
+  assert.match(source, /payload\.job/);
+  assert.match(source, /job\.downloadedBytes/);
+  assert.match(source, /job\.speedBytesPerSecond/);
+  assert.match(source, /DELETE/);
+  assert.doesNotMatch(source, /Math\.random\(\).*percent|fakeProgress|simulateProgress/i);
 });
 
-test("production build contains every browser runtime file", async () => {
-  for (const path of [
+test("backend uses safe process arguments, FFmpeg verification, and signed downloads", async () => {
+  const app = await readFile(projectFile("server/app.mjs"), "utf8");
+  const media = await readFile(projectFile("server/media.mjs"), "utf8");
+  const security = await readFile(projectFile("server/security.mjs"), "utf8");
+  assert.match(media, /shell: false/);
+  assert.match(media, /ffprobeJson/);
+  assert.match(app, /createHmac\("sha256"/);
+  assert.match(app, /verifyOutput/);
+  assert.match(app, /safeRemove/);
+  assert.match(security, /PRIVATE_ADDRESS/);
+  assert.match(security, /UNSAFE_REDIRECT/);
+});
+
+test("production build contains all frontend runtime files", async () => {
+  for (const file of [
     "dist/index.html",
     "dist/.nojekyll",
     "dist/app/globals.css",
     "dist/app/workflow.css",
-    "dist/app/video-enhancer.js",
-  ]) {
-    await access(projectFile(path));
-  }
+    "dist/app/runtime-config.js",
+    "dist/app/link-downloader.js",
+  ]) await access(projectFile(file));
 });

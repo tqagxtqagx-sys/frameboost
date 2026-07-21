@@ -1,0 +1,7 @@
+node_modules
+dist
+work
+.git
+.env*
+npm-debug.log*
+pnpm-debug.log*

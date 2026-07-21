@@ -997,7 +997,7 @@ footer > span { justify-self: end; direction: ltr; }
   .hero-lede { font-size: 16px; }
   .hero-actions { flex-direction: column; gap: 16px; }
   .trust-row { flex-wrap: wrap; gap: 10px 16px; }
-  .visual-stage { min-height: 390px; }
+  .visual-stage { min-height: 390px; overflow: clip; }
   .app-window { border-radius: 16px; }
   .window-bar { grid-template-columns: auto 1fr; }
   .mini-wordmark { justify-self: end; }

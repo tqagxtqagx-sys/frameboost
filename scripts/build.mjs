@@ -1,4 +1,4 @@
-import { copyFile, mkdir, readFile, rm } from "node:fs/promises";
+import { copyFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 
 const projectRoot = new URL("../", import.meta.url);
 const outputRoot = new URL("../dist/", import.meta.url);
@@ -8,7 +8,8 @@ const files = [
   [".nojekyll", ".nojekyll"],
   ["app/globals.css", "app/globals.css"],
   ["app/workflow.css", "app/workflow.css"],
-  ["app/video-enhancer.js", "app/video-enhancer.js"],
+  ["app/link-downloader.js", "app/link-downloader.js"],
+  ["app/runtime-config.js", "app/runtime-config.js"],
 ];
 
 await rm(outputRoot, { recursive: true, force: true });
@@ -18,11 +19,20 @@ for (const [source, destination] of files) {
   await copyFile(new URL(source, projectRoot), new URL(destination, outputRoot));
 }
 
+if (process.env.FRAMEBOOST_API_URL) {
+  const apiBaseUrl = String(process.env.FRAMEBOOST_API_URL).replace(/\/$/, "");
+  await writeFile(
+    new URL("app/runtime-config.js", outputRoot),
+    `window.FRAMEBOOST_CONFIG = Object.freeze(${JSON.stringify({ apiBaseUrl }, null, 2)});\n`,
+  );
+}
+
 const builtIndex = await readFile(new URL("index.html", outputRoot), "utf8");
 for (const requiredPath of [
   "./app/globals.css",
   "./app/workflow.css",
-  "./app/video-enhancer.js",
+  "./app/runtime-config.js",
+  "./app/link-downloader.js",
 ]) {
   if (!builtIndex.includes(requiredPath)) {
     throw new Error(`Production index is missing ${requiredPath}`);
