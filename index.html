@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#071014" />
+    <meta
+      name="description"
+      content="FrameBoost — تجربة لتحسين الفيديو محليًا بخصوصية كاملة."
+    />
+    <title>FrameBoost — تحسين الفيديو بخصوصية</title>
+    <script>
+      try {
+        const savedTheme = localStorage.getItem("frameboost-theme");
+        if (savedTheme === "light" || savedTheme === "dark") {
+          document.documentElement.dataset.theme = savedTheme;
+        }
+      } catch {}
+    </script>
+    <link rel="stylesheet" href="./app/globals.css" />
+  </head>
+  <body>
+    <main id="top">
+      <header class="site-header">
+        <div class="nav-shell">
+          <a class="wordmark" href="#top" aria-label="FrameBoost — الرئيسية">
+            <span class="brand-mark" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </span>
+            <span>FrameBoost</span>
+          </a>
+
+          <nav class="nav-links" aria-label="التنقل الرئيسي">
+            <a href="#experience">التجربة</a>
+            <a href="#privacy">الخصوصية</a>
+            <a href="#roadmap">خارطة الطريق</a>
+          </nav>
+
+          <div class="nav-actions">
+            <button
+              class="theme-toggle"
+              id="theme-toggle"
+              type="button"
+              aria-label="تبديل المظهر بين الداكن والفاتح"
+            >
+              <span class="theme-icon" aria-hidden="true">
+                <span class="theme-icon-sun">☀</span>
+                <span class="theme-icon-moon">☾</span>
+              </span>
+            </button>
+            <a class="nav-cta" href="#experience">جرّب الواجهة</a>
+          </div>
+        </div>
+      </header>
+
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <div class="eyebrow">
+            <span class="status-dot" aria-hidden="true"></span>
+            الإصدار التأسيسي · المرحلة الأولى
+          </div>
+          <h1 id="hero-title">
+            وضوح أفضل لفيديوهاتك.
+            <span>خصوصية بلا مساومة.</span>
+          </h1>
+          <p class="hero-lede">
+            مشروع تطبيق سطح مكتب لتحسين الفيديو على جهازك مباشرة. بدون رفع،
+            وبدون معالجة سحابية، وبدون حساب إلزامي.
+          </p>
+          <div class="hero-actions">
+            <a class="primary-button" href="#experience">
+              استكشف النسخة الأولى <span aria-hidden="true">←</span>
+            </a>
+            <a class="text-link" href="#roadmap">كيف سنبنيه؟</a>
+          </div>
+          <div class="trust-row" aria-label="مبادئ المشروع">
+            <span><b aria-hidden="true">✓</b> معالجة محلية</span>
+            <span><b aria-hidden="true">✓</b> مفتوح وشفاف</span>
+            <span><b aria-hidden="true">✓</b> بلا تتبّع للمحتوى</span>
+          </div>
+        </div>
+
+        <div class="visual-stage" aria-label="معاينة واجهة FrameBoost">
+          <div class="ambient ambient-one"></div>
+          <div class="ambient ambient-two"></div>
+          <div class="app-window">
+            <div class="window-bar">
+              <div class="window-dots" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </div>
+              <div class="mini-wordmark">
+                <span class="mini-mark" aria-hidden="true"></span>
+                FrameBoost
+              </div>
+              <div class="phase-pill">MVP · Phase 1</div>
+            </div>
+
+            <div class="app-body">
+              <aside class="app-sidebar" aria-hidden="true">
+                <div class="side-logo">F</div>
+                <div class="side-item active"><span>⌂</span> الرئيسية</div>
+                <div class="side-item"><span>⚙</span> الإعدادات</div>
+                <div class="side-version">v0.1</div>
+              </aside>
+
+              <div class="drop-area">
+                <div class="upload-orbit" aria-hidden="true">
+                  <span class="orbit-ring"></span>
+                  <span class="upload-glyph">↑</span>
+                </div>
+                <div class="drop-label">ابدأ بفيديو تملكه</div>
+                <p>اختر ملفًا من جهازك — لن يتم رفعه إلى أي خادم.</p>
+                <button class="select-button" id="select-file" type="button">
+                  اختر فيديو
+                </button>
+                <input
+                  class="visually-hidden"
+                  id="video-file"
+                  type="file"
+                  accept="video/mp4,video/quicktime,video/webm,video/x-matroska,.mkv"
+                  aria-label="اختر فيديو من جهازك"
+                />
+                <div class="format-list">
+                  <span>MP4</span><span>MOV</span><span>WEBM</span><span>MKV</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="privacy-strip">
+              <span class="shield" aria-hidden="true">◆</span>
+              <div>
+                <b>فيديوك لا يغادر جهازك أبدًا</b>
+                <span>كل المعالجة ستتم محليًا داخل تطبيق سطح المكتب.</span>
+              </div>
+              <span class="local-badge">LOCAL ONLY</span>
+            </div>
+          </div>
+
+          <div class="file-toast" id="file-toast" role="status" aria-live="polite" hidden>
+            <span class="toast-check" aria-hidden="true">✓</span>
+            <div>
+              <b>تم اختيار الملف محليًا</b>
+              <span id="file-details"></span>
+            </div>
+            <button id="clear-file" type="button" aria-label="إزالة الملف المحدد">×</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="principles" id="privacy" aria-labelledby="privacy-title">
+        <div class="section-kicker">الخصوصية هي البنية، وليست إضافة</div>
+        <h2 id="privacy-title">مصمم ليحترم ملفاتك منذ السطر الأول.</h2>
+        <div class="principle-grid">
+          <article>
+            <span class="card-number">01</span>
+            <div class="card-icon lock-icon" aria-hidden="true">⌾</div>
+            <h3>لا رفع إلى السحابة</h3>
+            <p>الملفات والإطارات والصوت تبقى على جهازك. لا خوادم فيديو ولا تخزين بعيد.</p>
+          </article>
+          <article>
+            <span class="card-number">02</span>
+            <div class="card-icon chip-icon" aria-hidden="true">▦</div>
+            <h3>قوة جهازك أولًا</h3>
+            <p>الخطة هي الاستفادة من CPU أو GPU المتاح، مع خيار برمجي آمن عند الحاجة.</p>
+          </article>
+          <article>
+            <span class="card-number">03</span>
+            <div class="card-icon eye-icon" aria-hidden="true">◉</div>
+            <h3>لا تتبّع للمحتوى</h3>
+            <p>لا نحلل أسماء الملفات أو محتوى الفيديو، ولا نطلب حسابًا للمعالجة الأساسية.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="experience" id="experience" aria-labelledby="experience-title">
+        <div class="experience-copy">
+          <div class="section-kicker">نسخة أولى صادقة</div>
+          <h2 id="experience-title">واجهة بسيطة اليوم. معالجة حقيقية لاحقًا.</h2>
+          <p>
+            هذه المرحلة تثبّت الهوية، التنقل، الوضعين الداكن والفاتح، وتجربة
+            اختيار الفيديو فقط. لن نعرض شريط تقدم وهميًا أو ندّعي وجود تحسين لم يُبنَ بعد.
+          </p>
+          <div class="limit-note">
+            <span aria-hidden="true">i</span>
+            <p><b>تنبيه المرحلة الأولى</b> المعالجة والتصدير وFFmpeg ليست مفعّلة في هذه النسخة.</p>
+          </div>
+        </div>
+
+        <div class="signal-panel" aria-hidden="true">
+          <div class="signal-header"><span>معالجة محلية</span><b>قريبًا</b></div>
+          <div class="signal-screen">
+            <div class="frame-lines">
+              <span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <div class="scan-line"></div>
+            <div class="frame-badge">FRAME 001</div>
+          </div>
+          <div class="signal-footer"><span>TAURI</span><span>RUST</span><span>FFMPEG</span></div>
+        </div>
+      </section>
+
+      <section class="roadmap" id="roadmap" aria-labelledby="roadmap-title">
+        <div class="roadmap-heading">
+          <div class="section-kicker">خارطة تنفيذ تدريجية</div>
+          <h2 id="roadmap-title">نبدأ بالأساس، ثم نرفع الجودة.</h2>
+        </div>
+        <ol class="roadmap-list">
+          <li class="current">
+            <span class="roadmap-dot"></span>
+            <div><small>الآن · 01</small><h3>الواجهة والأساس</h3><p>React + TypeScript، تنقل واضح، ووضعان لونيان.</p></div>
+            <span class="roadmap-state">قيد التطوير</span>
+          </li>
+          <li>
+            <span class="roadmap-dot"></span>
+            <div><small>التالي · 02</small><h3>اختيار وفحص الفيديو</h3><p>تحقق آمن، معلومات الملف، ومعاينة بسيطة.</p></div>
+            <span class="roadmap-state">مخطط</span>
+          </li>
+          <li>
+            <span class="roadmap-dot"></span>
+            <div><small>بعده · 03—05</small><h3>المعالجة والتحسين الأساسي</h3><p>FFmpeg، تقدم حقيقي، إلغاء، دقة، تقليل ضوضاء، وحدّة.</p></div>
+            <span class="roadmap-state">لاحقًا</span>
+          </li>
+        </ol>
+      </section>
+
+      <section class="closing-cta">
+        <span class="closing-grid" aria-hidden="true"></span>
+        <div class="section-kicker">وضوح أكثر · قلق أقل</div>
+        <h2>فيديوك لك. وسيبقى كذلك.</h2>
+        <p>تجربة سطح مكتب قيد البناء، هدفها التحسين المحلي والشفافية من البداية.</p>
+        <a class="primary-button" href="#top">العودة إلى البداية <span aria-hidden="true">↑</span></a>
+      </section>
+
+      <footer>
+        <a class="wordmark" href="#top" aria-label="FrameBoost — الرئيسية">
+          <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span>FrameBoost</span>
+        </a>
+        <p>عالج فقط الفيديوهات التي تملكها أو لديك إذن بتعديلها.</p>
+        <span>© 2026 FrameBoost · إصدار تصوري</span>
+      </footer>
+    </main>
+
+    <script>
+      const root = document.documentElement;
+      const themeButton = document.getElementById("theme-toggle");
+      const selectButton = document.getElementById("select-file");
+      const fileInput = document.getElementById("video-file");
+      const fileToast = document.getElementById("file-toast");
+      const fileDetails = document.getElementById("file-details");
+      const clearButton = document.getElementById("clear-file");
+
+      function formatBytes(bytes) {
+        if (bytes === 0) return "0 بايت";
+        const units = ["بايت", "ك.ب", "م.ب", "ج.ب"];
+        const index = Math.min(
+          Math.floor(Math.log(bytes) / Math.log(1024)),
+          units.length - 1,
+        );
+        const value = bytes / 1024 ** index;
+        return `${value.toFixed(index > 1 ? 1 : 0)} ${units[index]}`;
+      }
+
+      themeButton.addEventListener("click", () => {
+        const nextTheme = root.dataset.theme === "light" ? "dark" : "light";
+        root.dataset.theme = nextTheme;
+        try {
+          localStorage.setItem("frameboost-theme", nextTheme);
+        } catch {}
+      });
+
+      selectButton.addEventListener("click", () => fileInput.click());
+
+      fileInput.addEventListener("change", () => {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+        fileDetails.textContent = `${file.name} · ${formatBytes(file.size)}`;
+        fileToast.hidden = false;
+      });
+
+      clearButton.addEventListener("click", () => {
+        fileInput.value = "";
+        fileDetails.textContent = "";
+        fileToast.hidden = true;
+      });
+    </script>
+  </body>
+</html>

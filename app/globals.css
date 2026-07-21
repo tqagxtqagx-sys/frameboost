@@ -1,5 +1,3 @@
-@import "tailwindcss";
-
 :root {
   color-scheme: light;
   --bg: #eef3f5;
@@ -604,6 +602,10 @@ button {
   background: var(--surface-raised);
   box-shadow: var(--shadow);
   direction: rtl;
+}
+
+.file-toast[hidden] {
+  display: none;
 }
 
 .toast-check {

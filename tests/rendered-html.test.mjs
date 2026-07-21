@@ -54,3 +54,18 @@ test("keeps phase one honest and removes starter-only assets", async () => {
   assert.doesNotMatch(packageJson, /react-loading-skeleton/);
   await assert.rejects(access(new URL("../app/_sites-preview", import.meta.url)));
 });
+
+test("ships a standalone GitHub Pages entry point", async () => {
+  const indexHtml = await readFile(
+    new URL("../index.html", import.meta.url),
+    "utf8",
+  );
+
+  assert.match(indexHtml, /^<!doctype html>/i);
+  assert.match(indexHtml, /<title>FrameBoost/);
+  assert.match(indexHtml, /\.\/app\/globals\.css/);
+  assert.match(indexHtml, /id="theme-toggle"/);
+  assert.match(indexHtml, /id="video-file"/);
+  assert.match(indexHtml, /localStorage\.setItem\("frameboost-theme"/);
+  assert.doesNotMatch(indexHtml, /<script[^>]+src=/i);
+});
