@@ -18,6 +18,7 @@
       } catch {}
     </script>
     <link rel="stylesheet" href="./app/globals.css" />
+    <link rel="stylesheet" href="./app/workflow.css" />
   </head>
   <body>
     <main id="top">
@@ -57,15 +58,15 @@
         <div class="hero-copy">
           <div class="eyebrow">
             <span class="status-dot" aria-hidden="true"></span>
-            الإصدار التأسيسي · المرحلة الأولى
+            معالجة محلية حقيقية · بدون رفع
           </div>
           <h1 id="hero-title">
             وضوح أفضل لفيديوهاتك.
             <span>خصوصية بلا مساومة.</span>
           </h1>
           <p class="hero-lede">
-            مشروع تطبيق سطح مكتب لتحسين الفيديو على جهازك مباشرة. بدون رفع،
-            وبدون معالجة سحابية، وبدون حساب إلزامي.
+            حسّن الفيديو داخل متصفحك مباشرة باستخدام معالجة رسومية حقيقية.
+            بدون رفع، وبدون معالجة سحابية، وبدون حساب إلزامي.
           </p>
           <div class="hero-actions">
             <a class="primary-button" href="#experience">
@@ -92,7 +93,7 @@
                 <span class="mini-mark" aria-hidden="true"></span>
                 FrameBoost
               </div>
-              <div class="phase-pill">MVP · Phase 1</div>
+              <div class="phase-pill">BROWSER · LOCAL</div>
             </div>
 
             <div class="app-body">
@@ -117,11 +118,11 @@
                   class="visually-hidden"
                   id="video-file"
                   type="file"
-                  accept="video/mp4,video/quicktime,video/webm,video/x-matroska,.mkv"
+                  accept="video/mp4,.mp4"
                   aria-label="اختر فيديو من جهازك"
                 />
                 <div class="format-list">
-                  <span>MP4</span><span>MOV</span><span>WEBM</span><span>MKV</span>
+                  <span>MP4</span><span>حتى 512 MB</span><span>محلي 100%</span>
                 </div>
               </div>
             </div>
@@ -130,7 +131,7 @@
               <span class="shield" aria-hidden="true">◆</span>
               <div>
                 <b>فيديوك لا يغادر جهازك أبدًا</b>
-                <span>كل المعالجة ستتم محليًا داخل تطبيق سطح المكتب.</span>
+                <span>كل المعالجة تتم داخل المتصفح ولا يتم رفع الملف.</span>
               </div>
               <span class="local-badge">LOCAL ONLY</span>
             </div>
@@ -172,33 +173,167 @@
         </div>
       </section>
 
-      <section class="experience" id="experience" aria-labelledby="experience-title">
-        <div class="experience-copy">
-          <div class="section-kicker">نسخة أولى صادقة</div>
-          <h2 id="experience-title">واجهة بسيطة اليوم. معالجة حقيقية لاحقًا.</h2>
+      <section class="enhancement-workflow" id="experience" aria-labelledby="experience-title">
+        <div class="workflow-heading">
+          <div>
+            <div class="section-kicker">تدفق تحسين واضح وفعلي</div>
+            <h2 id="experience-title">اختر الفيديو، راقب المعالجة، ثم قارن النتيجة.</h2>
+          </div>
           <p>
-            هذه المرحلة تثبّت الهوية، التنقل، الوضعين الداكن والفاتح، وتجربة
-            اختيار الفيديو فقط. لن نعرض شريط تقدم وهميًا أو ندّعي وجود تحسين لم يُبنَ بعد.
+            FrameBoost يفك ترميز إطارات MP4 داخل المتصفح، يطبق مرشح WebGL
+            للتنقية والحدة والتباين، ثم يرمّز فيديو جديدًا قابلًا للتنزيل.
           </p>
-          <div class="limit-note">
-            <span aria-hidden="true">i</span>
-            <p><b>تنبيه المرحلة الأولى</b> المعالجة والتصدير وFFmpeg ليست مفعّلة في هذه النسخة.</p>
+        </div>
+
+        <div class="workflow-error" id="workflow-error" role="alert" hidden>
+          <span aria-hidden="true">!</span>
+          <div><b id="error-title">تعذر إكمال العملية</b><p id="error-message"></p></div>
+          <button id="dismiss-error" type="button" aria-label="إغلاق رسالة الخطأ">×</button>
+        </div>
+
+        <div class="input-panel workflow-panel" id="input-panel" hidden>
+          <div class="panel-header">
+            <div>
+              <span class="panel-step">01 · INPUT</span>
+              <h3>الفيديو الأصلي</h3>
+            </div>
+            <span class="ready-badge" id="video-ready-status">Video ready</span>
+          </div>
+
+          <div class="input-layout">
+            <div class="video-shell">
+              <video id="original-preview" controls playsinline preload="metadata"></video>
+            </div>
+
+            <div class="input-details">
+              <dl class="metadata-grid">
+                <div><dt>اسم الملف</dt><dd id="meta-name">—</dd></div>
+                <div><dt>الحجم</dt><dd id="meta-size">—</dd></div>
+                <div><dt>المدة</dt><dd id="meta-duration">—</dd></div>
+                <div><dt>الأبعاد</dt><dd id="meta-dimensions">—</dd></div>
+                <div><dt>الدقة</dt><dd id="meta-resolution">—</dd></div>
+                <div><dt>التنسيق</dt><dd id="meta-format">—</dd></div>
+              </dl>
+
+              <label class="output-setting" for="output-resolution">
+                <span>دقة الإخراج</span>
+                <select id="output-resolution">
+                  <option value="original">Original resolution</option>
+                  <option value="720">720p</option>
+                  <option value="1080">1080p</option>
+                </select>
+              </label>
+
+              <p class="upscale-warning">
+                رفع الدقة يحسّن العرض والحواف، لكنه لا يستطيع استعادة تفاصيل غير موجودة في المصدر.
+              </p>
+
+              <div class="workflow-actions">
+                <button class="enhance-button" id="enhance-video" type="button" disabled>
+                  Enhance Video
+                </button>
+                <button class="secondary-button" id="replace-video" type="button">اختيار فيديو آخر</button>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div class="signal-panel" aria-hidden="true">
-          <div class="signal-header"><span>معالجة محلية</span><b>قريبًا</b></div>
-          <div class="signal-screen">
-            <div class="frame-lines">
-              <span></span><span></span><span></span><span></span>
-              <span></span><span></span><span></span><span></span>
-              <span></span><span></span><span></span><span></span>
+        <div class="processing-panel workflow-panel" id="processing-panel" aria-live="polite" hidden>
+          <div class="panel-header">
+            <div>
+              <span class="panel-step">02 · PROCESSING</span>
+              <h3 id="processing-stage">Loading video</h3>
             </div>
-            <div class="scan-line"></div>
-            <div class="frame-badge">FRAME 001</div>
+            <span class="processing-badge" id="processing-status">جاري البدء…</span>
           </div>
-          <div class="signal-footer"><span>TAURI</span><span>RUST</span><span>FFMPEG</span></div>
+
+          <div
+            class="progress-track"
+            id="progress-track"
+            role="progressbar"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+            aria-label="تقدم تحسين الفيديو"
+          >
+            <span class="progress-fill" id="progress-fill"></span>
+          </div>
+
+          <div class="progress-metrics">
+            <strong id="progress-percent">0%</strong>
+            <span>الوقت المنقضي: <b id="elapsed-time">00:00</b></span>
+            <span>الوقت المتبقي: <b id="remaining-time">—</b></span>
+          </div>
+
+          <p class="processing-message" id="processing-message">
+            سيتم ربط النسبة بالإطارات التي تمت معالجتها فعليًا.
+          </p>
+
+          <ol class="stage-list" id="stage-list">
+            <li data-stage="1">Loading video</li>
+            <li data-stage="2">Preparing processing engine</li>
+            <li data-stage="3">Reading video information</li>
+            <li data-stage="4">Decoding video</li>
+            <li data-stage="5">Enhancing frames</li>
+            <li data-stage="6">Encoding output</li>
+            <li data-stage="7">Verifying output</li>
+            <li data-stage="8">Preparing download</li>
+          </ol>
+
+          <button class="cancel-button" id="cancel-processing" type="button">إلغاء المعالجة</button>
         </div>
+
+        <div class="result-panel workflow-panel" id="result-panel" hidden>
+          <div class="panel-header">
+            <div>
+              <span class="panel-step">03 · RESULT</span>
+              <h3>اكتمل التحسين والتحقق</h3>
+            </div>
+            <span class="ready-badge">Output verified</span>
+          </div>
+
+          <div class="result-layout">
+            <div class="video-shell result-video-shell">
+              <video id="output-preview" controls playsinline preload="metadata"></video>
+            </div>
+
+            <div class="result-details">
+              <dl class="metadata-grid result-metadata">
+                <div><dt>الدقة الأصلية</dt><dd id="result-original-resolution">—</dd></div>
+                <div><dt>دقة الإخراج</dt><dd id="result-output-resolution">—</dd></div>
+                <div><dt>الحجم الأصلي</dt><dd id="result-original-size">—</dd></div>
+                <div><dt>حجم الإخراج</dt><dd id="result-output-size">—</dd></div>
+                <div><dt>المدة الأصلية</dt><dd id="result-original-duration">—</dd></div>
+                <div><dt>مدة الإخراج</dt><dd id="result-output-duration">—</dd></div>
+                <div><dt>وقت المعالجة</dt><dd id="result-processing-time">—</dd></div>
+                <div><dt>تنسيق الإخراج</dt><dd id="result-format">—</dd></div>
+              </dl>
+
+              <div class="workflow-actions result-actions">
+                <a class="download-button" id="download-output" href="#" hidden>
+                  Download Enhanced Video
+                </a>
+                <button class="secondary-button" id="process-another" type="button">
+                  Process Another Video
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="comparison-panel">
+            <div class="comparison-heading">
+              <div><span class="panel-step">BEFORE / AFTER</span><h3>مقارنة عند اللحظة نفسها</h3></div>
+              <button class="secondary-button" id="sync-comparison" type="button">مزامنة المعاينتين</button>
+            </div>
+            <div class="comparison-grid">
+              <figure><video id="compare-original" controls playsinline preload="metadata"></video><figcaption>قبل · الأصلي</figcaption></figure>
+              <figure><video id="compare-output" controls playsinline preload="metadata"></video><figcaption>بعد · FrameBoost</figcaption></figure>
+            </div>
+          </div>
+        </div>
+
+        <video id="processing-video" playsinline preload="auto" hidden></video>
+        <canvas id="processing-canvas" hidden></canvas>
       </section>
 
       <section class="roadmap" id="roadmap" aria-labelledby="roadmap-title">
@@ -209,18 +344,18 @@
         <ol class="roadmap-list">
           <li class="current">
             <span class="roadmap-dot"></span>
-            <div><small>الآن · 01</small><h3>الواجهة والأساس</h3><p>React + TypeScript، تنقل واضح، ووضعان لونيان.</p></div>
-            <span class="roadmap-state">قيد التطوير</span>
+            <div><small>متاح · 01</small><h3>اختيار وفحص MP4</h3><p>تحقق، بيانات الملف، معاينة أصلية، وحدود واضحة للذاكرة.</p></div>
+            <span class="roadmap-state">يعمل الآن</span>
           </li>
           <li>
             <span class="roadmap-dot"></span>
-            <div><small>التالي · 02</small><h3>اختيار وفحص الفيديو</h3><p>تحقق آمن، معلومات الملف، ومعاينة بسيطة.</p></div>
-            <span class="roadmap-state">مخطط</span>
+            <div><small>متاح · 02</small><h3>تحسين وترميز محلي</h3><p>WebGL لمعالجة الإطارات وMediaRecorder لإنتاج ملف فيديو جديد.</p></div>
+            <span class="roadmap-state">يعمل الآن</span>
           </li>
           <li>
             <span class="roadmap-dot"></span>
-            <div><small>بعده · 03—05</small><h3>المعالجة والتحسين الأساسي</h3><p>FFmpeg، تقدم حقيقي، إلغاء، دقة، تقليل ضوضاء، وحدّة.</p></div>
-            <span class="roadmap-state">لاحقًا</span>
+            <div><small>متاح · 03</small><h3>تحقق ومقارنة وتنزيل</h3><p>فحص الفيديو الناتج، مقارنة قبل وبعد، وتنزيل الإخراج المرمّز.</p></div>
+            <span class="roadmap-state">يعمل الآن</span>
           </li>
         </ol>
       </section>
@@ -229,7 +364,7 @@
         <span class="closing-grid" aria-hidden="true"></span>
         <div class="section-kicker">وضوح أكثر · قلق أقل</div>
         <h2>فيديوك لك. وسيبقى كذلك.</h2>
-        <p>تجربة سطح مكتب قيد البناء، هدفها التحسين المحلي والشفافية من البداية.</p>
+        <p>معالجة فيديو محلية داخل المتصفح، مع نتيجة قابلة للتحقق والتنزيل.</p>
         <a class="primary-button" href="#top">العودة إلى البداية <span aria-hidden="true">↑</span></a>
       </section>
 
@@ -243,48 +378,6 @@
       </footer>
     </main>
 
-    <script>
-      const root = document.documentElement;
-      const themeButton = document.getElementById("theme-toggle");
-      const selectButton = document.getElementById("select-file");
-      const fileInput = document.getElementById("video-file");
-      const fileToast = document.getElementById("file-toast");
-      const fileDetails = document.getElementById("file-details");
-      const clearButton = document.getElementById("clear-file");
-
-      function formatBytes(bytes) {
-        if (bytes === 0) return "0 بايت";
-        const units = ["بايت", "ك.ب", "م.ب", "ج.ب"];
-        const index = Math.min(
-          Math.floor(Math.log(bytes) / Math.log(1024)),
-          units.length - 1,
-        );
-        const value = bytes / 1024 ** index;
-        return `${value.toFixed(index > 1 ? 1 : 0)} ${units[index]}`;
-      }
-
-      themeButton.addEventListener("click", () => {
-        const nextTheme = root.dataset.theme === "light" ? "dark" : "light";
-        root.dataset.theme = nextTheme;
-        try {
-          localStorage.setItem("frameboost-theme", nextTheme);
-        } catch {}
-      });
-
-      selectButton.addEventListener("click", () => fileInput.click());
-
-      fileInput.addEventListener("change", () => {
-        const file = fileInput.files && fileInput.files[0];
-        if (!file) return;
-        fileDetails.textContent = `${file.name} · ${formatBytes(file.size)}`;
-        fileToast.hidden = false;
-      });
-
-      clearButton.addEventListener("click", () => {
-        fileInput.value = "";
-        fileDetails.textContent = "";
-        fileToast.hidden = true;
-      });
-    </script>
+    <script src="./app/video-enhancer.js" defer></script>
   </body>
 </html>
